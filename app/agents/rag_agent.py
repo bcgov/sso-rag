@@ -30,7 +30,7 @@ model = BedrockModel(
     max_tokens=settings.model_max_tokens,
     additional_request_fields={
         # Supported values: "none", "low", "medium", "high", "xhigh", "max"
-        "reasoning_effort": "high"
+        "reasoning_effort": "low"
     },
 )
 
