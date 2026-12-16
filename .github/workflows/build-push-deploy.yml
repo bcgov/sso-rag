@@ -6,16 +6,16 @@ on:
     branches:
       - main
       - dev
-    paths:
-      - "app/**"
-      - "main.py"
-      - "pyproject.toml"
-      - "uv.lock"
-      - "Dockerfile"
-      - ".dockerignore"
-      - "ui/**"
-      - "terraform/**"
-      - ".github/workflows/build-push-deploy.yml"
+    # paths:
+    #   - "app/**"
+    #   - "main.py"
+    #   - "pyproject.toml"
+    #   - "uv.lock"
+    #   - "Dockerfile"
+    #   - ".dockerignore"
+    #   - "ui/**"
+    #   - "terraform/**"
+    #   - ".github/workflows/build-push-deploy.yml"
 env:
   TF_VERSION: 1.15.5
   TF_VAR_knowledge_base_id: ${{ secrets.AWS_BEDROCK_KNOWLEDGE_BASE_ID }}
