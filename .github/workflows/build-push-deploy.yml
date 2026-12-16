@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+      - dev
     paths:
       - "app/**"
       - "main.py"
@@ -23,7 +24,7 @@ jobs:
   terraform:
     # Environment-scoped variables (vars.*) only resolve in a job that
     # references the environment.
-    environment: Development
+    environment: ${{ github.ref == 'refs/heads/main' && 'Production' || 'Development' }}
     env:
       # Keycloak service-account authentication (environment variables, not secrets).
       TF_VAR_keycloak_issuer_url: ${{ vars.KEYCLOAK_ISSUER_URL }}
@@ -38,6 +39,25 @@ jobs:
       - uses: hashicorp/setup-terraform@v4
         with:
           terraform_version: ${{ env.TF_VERSION }}
+
+      - name: Create release tag
+        id: release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        uses: release-drafter/release-drafter@v7
+        with:
+          config-name: .github/release.yml
+          publish: true
+
+      - name: Set image tag
+        id: set_image_tag
+        run: |
+          if [ "${{ github.ref }}" == "refs/heads/main" ]; then
+            echo "IMAGE_TAG=${{ steps.release.outputs.tag_name }}" >> $GITHUB_ENV
+          else
+            echo "IMAGE_TAG=latest" >> $GITHUB_ENV
+          fi
 
       - name: Configure AWS Credentials
         env:
@@ -56,10 +76,11 @@ jobs:
           AWS_ECR_SSO_RAG_API_REPO_URI: ${{ secrets.AWS_ECR_SSO_RAG_API_REPO_URI }}
         working-directory: .
         run: |
-          docker build --build-arg APP_VERSION=${{ github.sha }} -t ${{ env.AWS_ECR_SSO_RAG_API_REPO_URI }}:latest .
-          docker push ${{ env.AWS_ECR_SSO_RAG_API_REPO_URI }}:latest
+          docker build --build-arg APP_VERSION=${{ github.sha }} -t ${{ env.AWS_ECR_SSO_RAG_API_REPO_URI }}:${{ env.IMAGE_TAG }} .
+          docker push ${{ env.AWS_ECR_SSO_RAG_API_REPO_URI }}:${{ env.IMAGE_TAG }}
 
       - name: Build, Tag, and Push UI Image to ECR
+        if: github.ref == 'refs/heads/dev'
         env:
           AWS_ECR_SSO_RAG_UI_REPO_URI: ${{ secrets.AWS_ECR_SSO_RAG_UI_REPO_URI }}
         working-directory: ./ui
@@ -67,13 +88,43 @@ jobs:
           docker build -t ${{ env.AWS_ECR_SSO_RAG_UI_REPO_URI }}:latest .
           docker push ${{ env.AWS_ECR_SSO_RAG_UI_REPO_URI }}:latest
 
+      - name: Map selected env to Terraform variables - dev
+        if: github.ref == 'refs/heads/dev'
+        run: |
+          cat >> $GITHUB_ENV <<EOF
+          TF_VAR_api_image=${{ secrets.AWS_ECR_SSO_RAG_API_REPO_URI }}:${{ env.IMAGE_TAG }}
+          TF_VAR_subnet_a=Dev-App-A
+          TF_VAR_subnet_b=Dev-App-B
+          TF_VAR_web_subnet_a=Dev-Web-MainTgwAttach-A
+          TF_VAR_web_subnet_b=Dev-Web-MainTgwAttach-B
+          TF_VAR_environment=sandbox
+          TF_VAR_model_arn=${{ secrets.RAG_AGENT_MODEL_INFERENCE_PROFILE_ARN }}
+          EOF
+
+      - name: Map selected env to Terraform variables - prod
+        if: github.ref == 'refs/heads/main'
+        run: |
+          cat >> $GITHUB_ENV <<EOF
+          TF_VAR_api_image=${{ secrets.AWS_ECR_SSO_RAG_API_REPO_URI }}:${{ env.IMAGE_TAG }}
+          TF_VAR_subnet_a=Prod-App-A
+          TF_VAR_subnet_b=Prod-App-B
+          TF_VAR_web_subnet_a=Prod-Web-MainTgwAttach-A
+          TF_VAR_web_subnet_b=Prod-Web-MainTgwAttach-B
+          TF_VAR_environment=production
+          TF_VAR_model_arn=${{ secrets.RAG_AGENT_MODEL_INFERENCE_PROFILE_ARN }}
+          EOF
+
       - name: Terraform Init
         working-directory: ./terraform
+        env:
+          IMAGE_TAG: ${{ env.IMAGE_TAG }}
+          TF_STATE_BUCKET: ${{ github.ref == 'refs/heads/main' && 'b46814-prod-sso-rag-tfstate' || 'b46814-dev-sso-rag-tfstate' }}
         run: |
           cat <<EOF > backend.hcl
-          bucket = "sso-rag-tfstate"
+          bucket = "${TF_STATE_BUCKET}"
           key = "tfstate"
           region = "ca-central-1"
+          use_lockfile = true
           EOF
           terraform init -backend-config=backend.hcl
 

@@ -204,7 +204,7 @@ The raw text stays in the capture and is shown in the report. Set `judge_sees = 
 
 ## 7. Evaluators
 
-Judge: `BedrockModel(model_id=<judge>, region_name=<judge_region>, temperature=0)`. The default `judge_model_id` is `arn:aws:bedrock:ca-central-1:820251787117:inference-profile/global.xai.grok-4.7`. It's set in `config.toml` and can be overridden with `--judge-model`. It is a different and stronger model family than Nova Lite. As a `global.` inference profile, requests may be served outside Canada.
+Judge: `BedrockModel(model_id=<judge>, region_name=<judge_region>, temperature=0)`. The default `judge_model_id` is `arn:aws:bedrock:ca-central-1:xxxxx:inference-profile/global.xai.grok-4.7`. It's set in `config.toml` and can be overridden with `--judge-model`. It is a different and stronger model family than Nova Lite. As a `global.` inference profile, requests may be served outside Canada.
 
 `Gated(evaluator, skip_if)` wraps any evaluator and returns one `NOT_APPLICABLE` row whose `reason` explains the skip. Those rows are left out of the means and counted as "skipped" in the report.
 
