@@ -31,7 +31,7 @@ jobs:
       TF_VAR_keycloak_audience: ${{ vars.KEYCLOAK_AUDIENCE }}
       TF_VAR_keycloak_authorized_party: ${{ vars.KEYCLOAK_AUTHORIZED_PARTY }}
     permissions:
-      contents: read
+      contents: write
       id-token: write
     runs-on: ubuntu-24.04
     steps:
