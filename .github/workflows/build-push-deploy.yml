@@ -45,7 +45,7 @@ jobs:
         if: github.ref == 'refs/heads/main'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        uses: release-drafter/release-drafter@v7
+        uses: release-drafter/release-drafter@219950ee989b0cc9e6515de35a006bb6686309b7
         with:
           config-name: .github/release.yml
           publish: true
