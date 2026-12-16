@@ -1,69 +1,99 @@
-name-template: "Release v$RESOLVED_VERSION"
-tag-template: "v$RESOLVED_VERSION"
+name-template: 'v$RESOLVED_VERSION'
+tag-template: 'v$RESOLVED_VERSION'
+tag-prefix: 'v'
 pull-request-limit: 15
-exclude-labels:
-  - "skip-release"
-  - "no-release"
 categories:
-  - title: Breaking Changes 🛠
-    labels:
-      - major-change
-      - breaking-change
-  - title: Exciting New Features 🎉
-    labels:
-      - feature
-      - enhancement
-      - new-feature
-  - title: Bug fixes 🐛
-    labels:
-      - bug
-      - fix
-      - hotfix
-  - title: Infrastructure and DevOps 🚀
-    labels:
-      - infrastructure
-      - devops
-  - title: Documentation 📚
-    labels:
-      - documentation
-      - docs
-      - readme
-  - title: UI Improvement 💅
-    labels:
-      - ui-improvement
-      - ux-improvement
-      - design
-      - accessibility
-  - title: Performance Improvements ⚡
-    labels:
-      - performance
-      - optimization
-  - title: Refactoring 🔨
-    labels:
-      - refactoring
-  - title: Miscellaneous 🧩
-    labels:
-      - "*"
-change-template: "- $TITLE #$NUMBER (@$AUTHOR)"
-change-title-escapes: '\<*_&' # You can add # and @ to disable mentions, and add ` to disable code blocks.
-version-resolver:
-  major:
-    labels:
-      - "release:major"
-      - "major"
-  minor:
-    labels:
-      - "release:minor"
-      - "minor"
-  patch:
-    labels:
-      - "release:patch"
-      - "patch"
-  default: patch
+  - title: 'Breaking Changes 🛠'
+    semver-increment: major
+    exclusive: true
+    when:
+      labels:
+        - major-change
+        - breaking-change
+  - title: 'Exciting New Features 🎉'
+    semver-increment: minor
+    exclusive: true
+    when:
+      labels:
+        - feature
+        - enhancement
+        - new-feature
+  - title: 'Bug Fixes 🐛'
+    semver-increment: patch
+    exclusive: true
+    when:
+      labels:
+        - bug
+        - fix
+        - hotfix
+  - title: 'Infrastructure and DevOps 🚀'
+    semver-increment: patch
+    exclusive: true
+    when:
+      labels:
+        - infrastructure
+        - devops
+  - title: 'Documentation 📚'
+    semver-increment: patch
+    exclusive: true
+    when:
+      labels:
+        - documentation
+        - docs
+        - readme
+  - title: 'UI Improvements 💅'
+    semver-increment: patch
+    exclusive: true
+    when:
+      labels:
+        - ui-improvement
+        - ux-improvement
+        - design
+        - accessibility
+  - title: 'Performance Improvements ⚡'
+    semver-increment: patch
+    exclusive: true
+    when:
+      labels:
+        - performance
+        - optimization
+  - title: 'Refactoring 🔨'
+    semver-increment: patch
+    exclusive: true
+    when:
+      label: refactoring
+  - title: 'Miscellaneous 🧩'
+    semver-increment: patch
+  - type: 'pre-exclude'
+    when:
+      labels:
+        - skip-release
+        - no-release
+  - type: 'version-resolver'
+    semver-increment: major
+    when:
+      labels:
+        - release:major
+        - major
+  - type: 'version-resolver'
+    semver-increment: minor
+    when:
+      labels:
+        - release:minor
+        - minor
+  - type: 'version-resolver'
+    semver-increment: patch
+    when:
+      labels:
+        - release:patch
+        - patch
+  - type: 'version-resolver'
+    semver-increment: patch
+change-template: '- $CHANGE_TITLE ($CHANGE_REFERENCE) $CHANGE_AUTHORS'
+change-title-escapes: '\<*_&'
 template: |
-  ## $RESOLVED_VERSION
-  put in release summary
-  ### Highlights
-  ## Detail
-  ## Uncategorized
+  ## What's Changed
+
   $CHANGES
+
+  **Full Changelog**: https://github.com/$OWNER/$REPOSITORY/compare/$PREVIOUS_TAG...$RESOLVED_TAG
