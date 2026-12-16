@@ -61,7 +61,7 @@ jobs:
 
       - name: Configure AWS Credentials
         env:
-          TERRAFORM_DEPLOY_ROLE_ARN: ${{ secrets.TERRAFORM_DEPLOY_ROLE_ARN_SANDBOX }}
+          TERRAFORM_DEPLOY_ROLE_ARN: ${{ secrets.TERRAFORM_DEPLOY_ROLE_ARN }}
         uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ env.TERRAFORM_DEPLOY_ROLE_ARN }}
