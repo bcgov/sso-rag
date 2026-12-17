@@ -28,11 +28,6 @@ output "vpc_id" {
   value       = data.aws_vpc.selected.id
 }
 
-output "tfstate_bucket" {
-  description = "S3 bucket name for Terraform state"
-  value       = aws_s3_bucket.tfstate.bucket
-}
-
 output "interactions_table_name" {
   description = "DynamoDB table of chat turns and ratings (ANALYTICS_TABLE_NAME)"
   value       = aws_dynamodb_table.interactions.name

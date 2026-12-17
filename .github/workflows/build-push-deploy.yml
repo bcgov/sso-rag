@@ -80,38 +80,40 @@ jobs:
           docker push ${{ env.AWS_ECR_SSO_RAG_API_REPO_URI }}:${{ env.IMAGE_TAG }}
 
       - name: Build, Tag, and Push UI Image to ECR
-        if: github.ref == 'refs/heads/dev'
         env:
           AWS_ECR_SSO_RAG_UI_REPO_URI: ${{ secrets.AWS_ECR_SSO_RAG_UI_REPO_URI }}
         working-directory: ./ui
         run: |
-          docker build -t ${{ env.AWS_ECR_SSO_RAG_UI_REPO_URI }}:latest .
-          docker push ${{ env.AWS_ECR_SSO_RAG_UI_REPO_URI }}:latest
+          docker build --build-arg APP_VERSION=${{ github.sha }} -t ${{ env.AWS_ECR_SSO_RAG_UI_REPO_URI }}:${{ env.IMAGE_TAG }} .
+          docker push ${{ env.AWS_ECR_SSO_RAG_UI_REPO_URI }}:${{ env.IMAGE_TAG }}
+
+      - name: Map common env to Terraform variables
+        run: |
+          cat >> $GITHUB_ENV <<EOF
+          TF_VAR_api_image=${{ secrets.AWS_ECR_SSO_RAG_API_REPO_URI }}:${{ env.IMAGE_TAG }}
+          TF_VAR_ui_image=${{ secrets.AWS_ECR_SSO_RAG_UI_REPO_URI }}:${{ env.IMAGE_TAG }}
+          EOF
 
       - name: Map selected env to Terraform variables - dev
         if: github.ref == 'refs/heads/dev'
         run: |
           cat >> $GITHUB_ENV <<EOF
-          TF_VAR_api_image=${{ secrets.AWS_ECR_SSO_RAG_API_REPO_URI }}:${{ env.IMAGE_TAG }}
           TF_VAR_subnet_a=Dev-App-A
           TF_VAR_subnet_b=Dev-App-B
           TF_VAR_web_subnet_a=Dev-Web-MainTgwAttach-A
           TF_VAR_web_subnet_b=Dev-Web-MainTgwAttach-B
           TF_VAR_environment=sandbox
-          TF_VAR_model_arn=${{ secrets.RAG_AGENT_MODEL_INFERENCE_PROFILE_ARN }}
           EOF
 
       - name: Map selected env to Terraform variables - prod
         if: github.ref == 'refs/heads/main'
         run: |
           cat >> $GITHUB_ENV <<EOF
-          TF_VAR_api_image=${{ secrets.AWS_ECR_SSO_RAG_API_REPO_URI }}:${{ env.IMAGE_TAG }}
           TF_VAR_subnet_a=Prod-App-A
           TF_VAR_subnet_b=Prod-App-B
           TF_VAR_web_subnet_a=Prod-Web-MainTgwAttach-A
           TF_VAR_web_subnet_b=Prod-Web-MainTgwAttach-B
           TF_VAR_environment=production
-          TF_VAR_model_arn=${{ secrets.RAG_AGENT_MODEL_INFERENCE_PROFILE_ARN }}
           EOF
 
       - name: Terraform Init
