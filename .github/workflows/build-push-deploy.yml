@@ -92,6 +92,7 @@ jobs:
           cat >> $GITHUB_ENV <<EOF
           TF_VAR_api_image=${{ secrets.AWS_ECR_SSO_RAG_API_REPO_URI }}:${{ env.IMAGE_TAG }}
           TF_VAR_ui_image=${{ secrets.AWS_ECR_SSO_RAG_UI_REPO_URI }}:${{ env.IMAGE_TAG }}
+          TF_VAR_model_arn=${{ secrets.RAG_AGENT_MODEL_INFERENCE_PROFILE_ARN }}
           EOF
 
       - name: Map selected env to Terraform variables - dev
