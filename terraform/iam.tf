@@ -95,8 +95,8 @@ resource "aws_iam_policy" "api_agent_storage" {
           "s3:ListBucket"
         ]
         Resource = [
-          "arn:aws:s3:::${var.environment}-${local.name_prefix}-agent-context-store",
-          "arn:aws:s3:::${var.environment}-${local.name_prefix}-agent-context-store/*"
+          "arn:aws:s3:::${var.agent_storage_s3_bucket}",
+          "arn:aws:s3:::${var.agent_storage_s3_bucket}/*"
         ]
       }
     ]

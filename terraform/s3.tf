@@ -1,13 +1,8 @@
 # ── S3 Bucket for Terraform State ─────────────────────────────────────────────
 resource "aws_s3_bucket" "agent_storage" {
-  bucket = "${var.environment}-${local.name_prefix}-agent-context-store"
+  bucket = var.agent_storage_s3_bucket
 
-  # Prevent accidental deletion of the agent storage bucket
-  lifecycle {
-    prevent_destroy = true
-  }
-
-  tags = { Name = "${var.environment}-${local.name_prefix}-agent-context-store" }
+  tags = { Name = var.agent_storage_s3_bucket }
 }
 
 resource "aws_s3_bucket_public_access_block" "agent_storage" {

@@ -85,6 +85,7 @@ resource "aws_ecs_task_definition" "api" {
         { name = "KEYCLOAK_ISSUER_URL", value = var.keycloak_issuer_url },
         { name = "KEYCLOAK_AUDIENCE", value = var.keycloak_audience },
         { name = "KEYCLOAK_AUTHORIZED_PARTY", value = var.keycloak_authorized_party },
+        { name = "AGENT_STORAGE_S3_BUCKET", value = var.agent_storage_s3_bucket }
       ]
 
       logConfiguration = {
