@@ -2,11 +2,6 @@
 resource "aws_s3_bucket" "agent_storage" {
   bucket = var.agent_storage_s3_bucket
 
-  # Prevent accidental deletion of the agent storage bucket
-  lifecycle {
-    prevent_destroy = true
-  }
-
   tags = { Name = var.agent_storage_s3_bucket }
 }
 
