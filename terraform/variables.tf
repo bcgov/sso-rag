@@ -228,3 +228,12 @@ variable "ui_desired_count" {
   type        = number
   default     = 1
 }
+
+variable "agent_storage_s3_bucket" {
+  description = "Name of the S3 bucket used for agent storage"
+  type        = string
+  validation {
+    condition     = trimspace(var.agent_storage_s3_bucket) != ""
+    error_message = "agent_storage_s3_bucket must not be empty."
+  }
+}

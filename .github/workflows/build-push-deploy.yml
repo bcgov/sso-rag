@@ -104,6 +104,7 @@ jobs:
           TF_VAR_web_subnet_a=Dev-Web-MainTgwAttach-A
           TF_VAR_web_subnet_b=Dev-Web-MainTgwAttach-B
           TF_VAR_environment=sandbox
+          TF_VAR_agent_storage_s3_bucket=b46814-dev-sso-rag-agent-context-store
           EOF
 
       - name: Map selected env to Terraform variables - prod
@@ -115,8 +116,8 @@ jobs:
           TF_VAR_web_subnet_a=Prod-Web-MainTgwAttach-A
           TF_VAR_web_subnet_b=Prod-Web-MainTgwAttach-B
           TF_VAR_environment=production
+          TF_VAR_agent_storage_s3_bucket=b46814-prod-sso-rag-agent-context-store
           EOF
-
       - name: Terraform Init
         working-directory: ./terraform
         env:
